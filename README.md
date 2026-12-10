@@ -30,6 +30,8 @@ Research prototype, not a medical device.
 
 Absolute R² values are low for every method. They are for comparing methods with each other, not against the FALCON leaderboard.
 
+**Known issue (14-session numbers).** `FrozenMaster.latent()` in `agentic/agents.py` caches embeddings by `id()` of the input array, which can return a stale embedding for a new array of the same length. This mainly affects the split-half check, so the 14-session split-half variants (the −0.015 test score, the 45% figure and the choice of v3) were produced with this bug. A fix and re-runs exist only on the unmerged branch `wip/mac-backup-2026-11-15` (commit `7589209`, `agentic/EVALS_TRUTH_COMPARE.md`): there, every corrected v3 variant scores −0.019 on test (about 43% of the gap), and the dev-selected variant becomes split-half + delayed credit + checked warm start. The 7-day FALCON H1 numbers were unchanged by the re-run. The fix is not yet merged here.
+
 ## How I got here, one question at a time
 
 1. **How much data does the implant have to throw away?** ([`demo/RESULTS.md`](demo/RESULTS.md), Stage A)

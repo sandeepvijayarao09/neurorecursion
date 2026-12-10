@@ -9,6 +9,8 @@ Each of the 14 held-out FALCON H1 recording sessions (Jan 26 – Feb 9, two per 
 - The decoder is frozen, trained on the held-in days (Jan 1–20).
 - Iteration rounds use the rule planner, so they're deterministic. The final run uses Nemotron 3 Super on Crusoe.
 
+> **Known issue.** These results were produced with an embedding-cache bug in `FrozenMaster.latent()` (`agents.py` keys the cache on `id()` of the input array, which can return a stale embedding for a same-length array). It mainly affects the split-half check. A fix and re-runs exist only on the unmerged branch `wip/mac-backup-2026-11-15` (commit `7589209`, see `EVALS_TRUTH_COMPARE.md` and `out_14sessions_fixed/` there): after the fix, every v3 variant scores −0.019 on test, `v3_split_warmsplit` drops to −0.050 on dev, and the dev-selected variant becomes `v3_split_delay_warmsplit` (dev −0.001, worst −0.291). v1 is unaffected (test −0.011).
+
 ## Mean velocity R²
 | System | Dev (1–7) | **Test (8–14)** | All 14 | Worst session | Beats frozen |
 |---|---|---|---|---|---|
