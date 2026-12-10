@@ -20,7 +20,7 @@ Decoder: causally smoothed rates (τ = 300 ms, 120 ms lag) with a ridge head. He
 | Only latent-alignment agent | none | −0.062 (never accepted) | — |
 | Few-shot recalibration (today's method) | ~3.5 min of labelled data per day | **+0.106 (0.049, 0.157)** | 7 / 7 |
 
-Agentic minus frozen (paired): +0.047 mean R² (95% CI −0.073 to +0.125). The CI includes zero, so the gain is **not statistically significant**. Simpler baselines beat the full agent system (−0.016): a frozen ridge decoder on raw spikes (+0.020), the input-gain agent alone (+0.001) and, marginally, the channel-health agent alone (−0.013). Source for every number in this table: `out_falcon/falcon_h1_eval_smooth.json` (`summary`). The median agentic system recovers 55% of the gain that recalibration gets, with zero labels.
+Agentic minus frozen (paired): +0.047 mean R² (95% CI −0.073 to +0.125). The CI includes zero, so the gain is **not statistically significant**. Simpler baselines beat the full agent system (−0.016): a frozen ridge decoder on raw spikes (+0.020), the input-gain agent alone (+0.001) and, marginally, the channel-health agent alone (−0.013). Source for every number in this table: `out_falcon/falcon_h1_eval_smooth.json` (`summary`). A re-run after the embedding-cache fix (2026-12-10, `out_falcon_fixed/`) gives an identical summary. The median agentic system recovers 55% of the gain that recalibration gets, with zero labels.
 
 **Honest read:**
 - **Agents beat the frozen decoder on 6 of 7 real days,** without any labels, but the paired difference (+0.047, 95% CI −0.073 to +0.125) is not significant, and a frozen raw-spike ridge (+0.020), the input-gain agent alone (+0.001) and the channel-health agent alone (−0.013) all score higher than the full agent system.

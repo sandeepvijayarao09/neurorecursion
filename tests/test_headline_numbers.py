@@ -31,13 +31,24 @@ def test_falcon_h1_headline():
 
 
 def test_fourteen_session_headline():
+    """14-session prose must match the re-run after the embedding-cache fix (out_14sessions_fixed/)."""
     h = hn.fourteen_sessions()
-    readme = _read("README.md")
+    readme, page = _read("README.md"), _read("agentic/EVALS_14_SESSIONS.md")
+    assert h["v3_variant"] == "v3_split_delay_warmsplit"
+    assert all(round(d, 3) == round(h["v3_dev"], 3) for d in h["v3_dev_seeds"])
+    gap = f"about **{round(100 * h['gap_closed'])}%**"
     assert f"**{_r(h['v3_test'])} vs {_r(h['frozen_test'])}**" in readme
     assert f"**{_r(h['recal_test'])}**" in readme
-    assert f"about **{round(100 * h['gap_closed'])}%**" in readme
+    assert gap in readme and "45%** of" not in readme
     assert f"({_r(h['v1_test'])})" in readme
-    assert round(h["nemotron_test_mean"], 3) == -0.020
+    assert f"from {_r(h['v1_worst'])} to {_r(h['v3_worst'])}" in readme
+    assert (f"| **{_r(h['v3_dev'])}** | {_r(h['v3_test'])} | **{_r(h['v3_all'])}** | **{_r(h['v3_worst'])}** |"
+            in page)
+    assert f"close about {round(100 * h['gap_closed'])}% of" in page
+    assert f"| {_r(h['variants']['v3_split_warmsplit']['dev'])} | drop |" in page
+    # pre-fix Nemotron runs, kept and labelled as such
+    assert round(h["prefix_v3_test"], 3) == -0.015
+    assert round(h["nemotron_prefix_test_mean"], 3) == -0.020
 
 
 def test_pretraining_headline():

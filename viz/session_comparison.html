@@ -65,7 +65,7 @@ h1{font-size:clamp(26px,3.6vw,40px);font-weight:600;letter-spacing:-.02em;line-h
     <div class="tile"><b style="color:var(--frozen)">−0.158</b><span>Frozen decoder, same sessions</span></div>
     <div class="tile"><b style="color:var(--recal)">+0.050</b><span>Daily calibration, needs labels</span></div>
   </div>
-  <p class="note">On the 7 unseen test sessions the agents close about 45% of the frozen → calibration gap. Memory v3, rule planner; Nemotron planner runs are within noise of this line. Source: agentic/EVALS_14_SESSIONS.md</p>
+  <p class="note">On the 7 unseen test sessions the agents close about 43% of the frozen → calibration gap. Memory v3 (split-half + delayed credit + checked warm start), rule planner, re-run after the embedding-cache fix. Source: agentic/out_14sessions_fixed/eval_14_fixed.json, see agentic/EVALS_14_SESSIONS.md</p>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -74,7 +74,7 @@ h1{font-size:clamp(26px,3.6vw,40px);font-weight:600;letter-spacing:-.02em;line-h
   var labels=['Jan 26 a','Jan 26 b','Jan 27 a','Jan 27 b','Jan 29 a','Jan 29 b','Feb 2 a','Feb 2 b','Feb 3 a','Feb 3 b','Feb 6 a','Feb 6 b','Feb 9 a','Feb 9 b'];
   var raw={
     recal:[0.087,0.173,-0.147,-0.014,0.165,-0.093,-0.072,0.071,0.14,0.165,-0.035,0.268,-0.002,-0.002],
-    agent:[0.068,0.145,-0.102,-0.141,0.143,-0.137,-0.013,-0.108,0.028,-0.058,0.028,0.237,-0.292,0.056],
+    agent:[0.068,0.145,-0.102,-0.107,0.143,-0.137,-0.013,-0.108,0.004,-0.058,0.028,0.237,-0.291,0.056],
     frozen:[-0.121,0.008,-0.496,-0.107,-0.045,-0.265,-0.487,-0.122,0.004,-0.058,-0.225,0.088,-0.291,-0.093]};
   function run(a){var s=0;return a.map(function(v,i){s+=v;return +(s/(i+1)).toFixed(3)})}
   function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}

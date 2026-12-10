@@ -37,22 +37,37 @@ def falcon_h1():
 
 
 def fourteen_sessions():
-    r2 = _load("agentic/out_14sessions/eval_14_round2.json")
-    base = r2["baselines"]
-    v3 = r2["v3_split_warmsplit"]["score"]
+    """14-session split-half eval, from the re-run after the embedding-cache fix (out_14sessions_fixed/).
+
+    The pre-fix files in out_14sessions/ are kept for reference only. The Nemotron runs were not
+    re-run after the fix; they are the pre-fix runs of the previous pick (v3_split_warmsplit).
+    """
+    fx = _load("agentic/out_14sessions_fixed/eval_14_fixed.json")
+    seeds = [fx] + [_load(f"agentic/out_14sessions_fixed/eval_14_fixed_seed{i}.json") for i in (1, 2)]
+    base = fx["baselines"]
     frozen, recal = base["frozen"]["test"], base["recal_fewshot"]["test"]
+    # v3 = the variant with the best dev score (dev sessions are the only ones used for decisions)
+    candidates = [k for k in fx if k.startswith("v3_")]
+    pick = max(candidates, key=lambda k: fx[k]["score"]["dev"])
+    v3 = fx[pick]["score"]
     nemo = [_load(f"agentic/out_14sessions/eval_14_final_nemotron_seed{i}.json")["v3_split_warmsplit"]["score"]["test"]
             for i in range(3)]
     return {
+        "v3_variant": pick,
         "frozen_test": frozen,
         "recal_test": recal,
         "v3_test": v3["test"],
         "v3_dev": v3["dev"],
+        "v3_all": v3["all"],
         "v3_worst": v3["worst"],
+        "v3_dev_seeds": [s[pick]["score"]["dev"] for s in seeds],
+        "variants": {k: fx[k]["score"] for k in fx if k != "baselines"},
         "gap_closed": (v3["test"] - frozen) / (recal - frozen),
-        "v1_test": _load("agentic/out_14sessions/eval_14_sessions.json")["v1_memory"]["score"]["test"],
-        "nemotron_test_mean": statistics.mean(nemo),
-        "nemotron_test_runs": nemo,
+        "v1_test": fx["v1_memory"]["score"]["test"],
+        "v1_worst": fx["v1_memory"]["score"]["worst"],
+        "prefix_v3_test": _load("agentic/out_14sessions/eval_14_round2.json")["v3_split_warmsplit"]["score"]["test"],
+        "nemotron_prefix_test_mean": statistics.mean(nemo),
+        "nemotron_prefix_test_runs": nemo,
     }
 
 
