@@ -4,7 +4,7 @@
 
 - **What it is:** an experiment in keeping a brain-computer interface (BCI) decoder usable from day to day without recalibration. The decoder is trained once and frozen; a small team of label-free agents adapts the signal around it each day.
 - **Why it matters:** decoders degrade daily as electrodes drift, and today's fix is regular recalibration with labelled data from the user.
-- **Key result (honest):** on FALCON H1 (7 held-out days of real human data) the agents beat the frozen decoder on 6 of 7 days, but the paired gain, +0.047 R² (95% CI −0.073 to +0.125), is **not statistically significant**. Two simpler baselines do better than the full agent system (−0.016): a frozen raw-spike ridge (+0.020) and the input-gain agent alone (+0.001). On 14 sessions the agents close about **45%** of the frozen-to-recalibration gap on unseen test sessions, and labelled recalibration still leads. An LLM planner adds nothing measurable.
+- **Key result (honest):** on FALCON H1 (7 held-out days of real human data) the agents beat the frozen decoder on 6 of 7 days, but the paired gain, +0.047 R² (95% CI −0.073 to +0.125), is **not statistically significant**. Simpler baselines do better than the full agent system (−0.016): a frozen raw-spike ridge (+0.020), the input-gain agent alone (+0.001) and, marginally, the channel-health agent alone (−0.013). On 14 sessions the agents close about **45%** of the frozen-to-recalibration gap on unseen test sessions, and labelled recalibration still leads. An LLM planner adds nothing measurable.
 - **What I did:** built the spike pipeline, a pretrained spike encoder, the adaptation agents, a label-free verifier, a per-user memory and a dev/test evaluation protocol, and kept the failed runs and corrections in the repo.
 - **Built with:** Python, NumPy, SciPy, PyTorch, h5py and Matplotlib; optional NVIDIA Nemotron planners via Crusoe Managed Inference; public DANDI datasets (FALCON H1, MC_Maze).
 - **Try it:** see [Reproduce](#reproduce). `NO_LLM=1 .venv/bin/python agentic/eval_14_sessions.py data/falcon_h1 agentic/out_14sessions` runs without an API key.
@@ -21,7 +21,7 @@ Research prototype, not a medical device.
 
 | Question | Answer so far |
 |---|---|
-| Can label-free agents beat a frozen decoder on real drift? | **On most days, but not significantly.** On FALCON H1 (7 held-out days of human intracortical data) they beat it on **6 of 7 days**: mean velocity R² **−0.016 vs −0.062**. The paired difference is **+0.047 (95% CI −0.073 to +0.125), not significant**. Simpler baselines beat the full agent system: a frozen raw-spike ridge decoder scores **+0.020** and the input-gain agent alone **+0.001** (all from `agentic/out_falcon/falcon_h1_eval_smooth.json`). |
+| Can label-free agents beat a frozen decoder on real drift? | **On most days, but not significantly.** On FALCON H1 (7 held-out days of human intracortical data) they beat it on **6 of 7 days**: mean velocity R² **−0.016 vs −0.062**. The paired difference is **+0.047 (95% CI −0.073 to +0.125), not significant**. Simpler baselines beat the full agent system: a frozen raw-spike ridge decoder scores **+0.020**, the input-gain agent alone **+0.001** and the channel-health agent alone −0.013 (all from `agentic/out_falcon/falcon_h1_eval_smooth.json`; `scripts/headline_numbers.py` recomputes them). |
 | Do they replace recalibration? | **Not yet.** Few-shot recalibration with labels still leads (**+0.106**). |
 | Does it hold on sessions I never tuned on? | **Partly.** With 14 sessions split into dev (1–7) and test (8–14), test R² is **−0.015 vs −0.100** for the frozen decoder and **+0.087** for recalibration. That closes about **45%** of the gap with zero labels: (−0.015 − (−0.100)) / (0.087 − (−0.100)). |
 | What matters most? | **The verifier.** With it switched off, the same agents wreck the decoder (R² **−1.277**). |
@@ -64,7 +64,7 @@ Absolute R² values are low for every method. They are for comparing methods wit
 - **Changes I selected on dev sessions made the system safer, not more accurate, on test sessions.** The v3 test score (−0.015) is slightly behind v1 (−0.011).
 - **The LLM reviewer re-proposed edits that had already been reverted**, even when the prompt said not to. That needs a hard filter, not an instruction.
 - **Delayed credit,** where today re-checks yesterday's changes, didn't help with about 15 s of adaptation data per session.
-- **I found a bug after seeing test results:** an agent could be applied twice. I fixed it, and kept the buggy run in the repo (`agentic/out_falcon/falcon_h1_eval_smooth_run1_bug.json`, R² −0.069) so the before and after are both visible.
+- **I found a bug after seeing test results:** an agent could be applied twice. I fixed it, and kept the buggy run in the repo (`agentic/out_falcon/falcon_h1_eval_smooth_run1_bug.json`, mean R² −0.121) so the before and after are both visible.
 
 ## Questions I'm still working on
 

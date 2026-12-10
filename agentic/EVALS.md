@@ -20,14 +20,14 @@ Decoder: causally smoothed rates (τ = 300 ms, 120 ms lag) with a ridge head. He
 | Only latent-alignment agent | none | −0.062 (never accepted) | — |
 | Few-shot recalibration (today's method) | ~3.5 min of labelled data per day | **+0.106 (0.049, 0.157)** | 7 / 7 |
 
-Agentic minus frozen (paired): +0.047 mean R² (95% CI −0.073 to +0.125). The CI includes zero, so the gain is **not statistically significant**. Two simpler baselines beat the full agent system (−0.016): a frozen ridge decoder on raw spikes (+0.020) and the input-gain agent alone (+0.001). Source for every number in this table: `out_falcon/falcon_h1_eval_smooth.json` (`summary`). The median agentic system recovers 55% of the gain that recalibration gets, with zero labels.
+Agentic minus frozen (paired): +0.047 mean R² (95% CI −0.073 to +0.125). The CI includes zero, so the gain is **not statistically significant**. Simpler baselines beat the full agent system (−0.016): a frozen ridge decoder on raw spikes (+0.020), the input-gain agent alone (+0.001) and, marginally, the channel-health agent alone (−0.013). Source for every number in this table: `out_falcon/falcon_h1_eval_smooth.json` (`summary`). The median agentic system recovers 55% of the gain that recalibration gets, with zero labels.
 
 **Honest read:**
-- **Agents beat the frozen decoder on 6 of 7 real days,** without any labels, but the paired difference (+0.047, 95% CI −0.073 to +0.125) is not significant, and a frozen raw-spike ridge (+0.020) and the input-gain agent alone (+0.001) both score higher than the full agent system.
+- **Agents beat the frozen decoder on 6 of 7 real days,** without any labels, but the paired difference (+0.047, 95% CI −0.073 to +0.125) is not significant, and a frozen raw-spike ridge (+0.020), the input-gain agent alone (+0.001) and the channel-health agent alone (−0.013) all score higher than the full agent system.
 - **On average they're not yet a replacement for recalibration.** Recalibration is still about 0.12 R² better, and the agentic CI overlaps zero gain.
 - **The verifier is essential.** With it off, the same agents wreck the decoder (R² −1.28).
 - **One failure day (+17 d, R² −0.38):** the verifier's label-free score (match of output distribution to day 0) accepted a harmful input-gain change. The next fix is a stricter verifier or a rollback rule.
-- **I fixed one bug after seeing test results:** an agent could be applied twice. The first run, with that bug, is saved as `out_falcon/falcon_h1_eval_smooth_run1_bug.json`, mean R² −0.069. The fix matches the rule already in `recursive.py`.
+- **I fixed one bug after seeing test results:** an agent could be applied twice. The first run, with that bug, is saved as `out_falcon/falcon_h1_eval_smooth_run1_bug.json`, mean R² −0.121 (the Feb 6 day fell to −1.11). The fix matches the rule already in `recursive.py`.
 - **Not run on this data:**
   - The intent agent was disabled, because H1 has no target positions.
   - The LLM planner and reviewer weren't used, because no `CRUSOE_API_KEY` was set.
